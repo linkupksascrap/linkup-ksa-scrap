@@ -4,87 +4,288 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LinkUp KSA Scrap</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
-header{background:#123b32;color:white;padding:20px;text-align:center}
+header{background:#123b32;color:white;padding:24px;text-align:center}
 header h1{font-size:27px}
 header p{margin-top:8px;color:#d1e4dc}
-nav{background:#fff;padding:15px;text-align:center;border-bottom:1px solid #ddd}
+nav{background:white;padding:15px;text-align:center}
 nav a{color:#123b32;text-decoration:none;margin:10px;font-weight:bold}
-.hero{padding:50px 20px;text-align:center;background:#e2eee8}
-.hero h2{font-size:30px;color:#123b32}
-.hero p{margin:15px 0;color:#555}
-.buttons{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:25px}
-.buttons a{background:#123b32;color:white;padding:18px 35px;border-radius:10px;text-decoration:none;font-weight:bold}
-.buttons a.sell{background:#e58a23}
-.container{max-width:1000px;margin:auto;padding:25px}
-.section{background:white;border-radius:12px;padding:25px;margin-bottom:20px}
-.section h2{color:#123b32;margin-bottom:15px}
-.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.cat{background:#f0f4f2;padding:18px;text-align:center;border-radius:10px;font-weight:bold}
+.hero{padding:45px 15px;text-align:center;background:#e2eee8}
+.hero h2{font-size:28px;color:#123b32}
+.hero p{margin:15px 0}
+.buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+button,.btn{background:#123b32;color:white;padding:13px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
+.sell{background:#e58a23}
+.container{max-width:950px;margin:auto;padding:20px}
+.section{background:white;border-radius:12px;padding:22px;margin-bottom:18px}
+h2{color:#123b32;margin-bottom:15px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:7px;font-size:15px}
+label{font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.listing{border:1px solid #ddd;padding:15px;border-radius:9px;margin:12px 0}
+.listing h3{color:#123b32;margin-bottom:8px}
+small{color:#666}
+#message{padding:12px;margin:10px 0;border-radius:7px;display:none}
 footer{background:#123b32;color:white;text-align:center;padding:25px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 
 <header>
 <h1>♻️ LinkUp KSA Scrap</h1>
-<p>Saudi Arabia Scrap & Metal Marketplace</p>
+<p>Saudi Arabia Scrap, Metal & Machinery Marketplace</p>
 </header>
 
 <nav>
 <a href="#">Home</a>
-<a href="#">Buy Scrap</a>
-<a href="#">Sell Scrap</a>
-<a href="#">Contact</a>
+<a href="#buy">Buy Scrap</a>
+<a href="#sell">Sell Scrap</a>
+<a href="#account">Account</a>
 </nav>
 
 <section class="hero">
-<h2>Buy & Sell Scrap Across Saudi Arabia</h2>
-<p>Connect buyers and sellers of scrap, metals, machinery and used materials.</p>
+<h2>Buy & Sell Across Saudi Arabia</h2>
+<p>Connect buyers and sellers of scrap, metals, vehicles and machinery.</p>
 <div class="buttons">
-<a href="#buy">BUY SCRAP</a>
-<a class="sell" href="#sell">SELL SCRAP</a>
+<a class="btn" href="#buy">BUY SCRAP</a>
+<a class="btn sell" href="#sell">SELL SCRAP</a>
 </div>
 </section>
 
 <div class="container">
+<div id="message"></div>
 
-<div class="section" id="buy">
-<h2>Buy Scrap</h2>
-<p>Find scrap materials, metals, machinery and used equipment across Saudi Arabia.</p>
+<section class="section" id="account">
+<h2>Account / Login</h2>
+<p>Create an account or login to post advertisements.</p>
+<label>Email</label>
+<input id="email" type="email" placeholder="Enter your email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Minimum 6 characters">
+<div class="buttons">
+<button onclick="signUp()">Create Account</button>
+<button onclick="signIn()">Login</button>
+<button onclick="signOut()">Logout</button>
+</div>
+<p id="userInfo" style="margin-top:12px"></p>
+</section>
+
+<section class="section" id="sell">
+<h2>Post a Listing</h2>
+<p>Login first to publish a buying or selling advertisement.</p>
+<form id="listingForm">
+<label>Listing Type</label>
+<select id="listingType" required>
+<option value="sell">I Want to Sell</option>
+<option value="buy">I Want to Buy</option>
+</select>
+
+<label>Item Name</label>
+<input id="itemName" required placeholder="Example: Copper wire">
+
+<label>Category</label>
+<select id="category" required>
+<option>Copper</option>
+<option>Aluminium</option>
+<option>Iron</option>
+<option>Plastic</option>
+<option>Electronics</option>
+<option>Batteries</option>
+<option>Brass</option>
+<option>Stainless Steel</option>
+<option>Motors</option>
+<option>Cables</option>
+<option>Machinery</option>
+<option>Vehicles</option>
+<option>Vehicle Parts</option>
+<option>Mixed Scrap</option>
+<option>Other</option>
+</select>
+
+<label>Description</label>
+<textarea id="description" rows="3" placeholder="Describe your item"></textarea>
+
+<div class="grid">
+<div>
+<label>Price (SAR)</label>
+<input id="price" type="number" min="0" placeholder="Price">
+</div>
+<div>
+<label>Price Type</label>
+<select id="priceType">
+<option value="negotiable">Negotiable</option>
+<option value="fixed">Fixed</option>
+</select>
+</div>
+<div>
+<label>Quantity</label>
+<input id="quantity" type="number" min="0" step="any" placeholder="Quantity">
+</div>
+<div>
+<label>Unit</label>
+<select id="unit">
+<option value="kg">KG</option>
+<option value="ton">Ton</option>
+<option value="piece">Piece</option>
+<option value="lot">Lot</option>
+</select>
+</div>
 </div>
 
-<div class="section" id="sell">
-<h2>Sell Scrap</h2>
-<p>Post your scrap materials and connect with interested buyers.</p>
-</div>
+<label>City</label>
+<select id="city" required>
+<option value="">Select City</option>
+<option>Riyadh</option>
+<option>Buraidah</option>
+<option>Jeddah</option>
+<option>Dammam</option>
+<option>Makkah</option>
+<option>Madinah</option>
+<option>Hail</option>
+<option>Al Khobar</option>
+<option>Tabuk</option>
+</select>
 
-<div class="section">
-<h2>Scrap Categories</h2>
-<div class="categories">
-<div class="cat">Copper</div>
-<div class="cat">Aluminium</div>
-<div class="cat">Iron</div>
-<div class="cat">Plastic</div>
-<div class="cat">Electronics</div>
-<div class="cat">Batteries</div>
-<div class="cat">Brass</div>
-<div class="cat">Steel</div>
-<div class="cat">Motors</div>
-<div class="cat">Cables</div>
-<div class="cat">Machinery</div>
-<div class="cat">Mixed Scrap</div>
-</div>
-</div>
+<label>Location Details</label>
+<input id="location" placeholder="Area / Street">
 
+<label>Phone Number</label>
+<input id="phone" placeholder="+966...">
+
+<label>WhatsApp Number</label>
+<input id="whatsapp" placeholder="+966...">
+
+<button type="submit">Submit Listing</button>
+</form>
+</section>
+
+<section class="section" id="buy">
+<h2>Latest Approved Listings</h2>
+<p>Browse advertisements from Saudi Arabia.</p>
+<div id="listings">Loading listings...</div>
+</section>
 </div>
 
 <footer>
 <p>LinkUp KSA Scrap</p>
-<p>Connecting Scrap Buyers & Sellers Across Saudi Arabia</p>
+<p>Connecting Buyers & Sellers Across Saudi Arabia</p>
 </footer>
 
+<script>
+const SUPABASE_URL = "https://wxfgedmpugyuujgeqjwz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ij5ARAhnxCV-UJIJejeKMw_vJ-JaK9r";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function message(text){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function updateUser(){
+ const {data}=await db.auth.getSession();
+ const user=data.session?.user;
+ document.getElementById("userInfo").textContent=
+ user ? "Logged in: "+user.email : "You are not logged in.";
+}
+
+async function signUp(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ if(!email || password.length<6){message("Enter a valid email and password (minimum 6 characters).");return;}
+ const {error}=await db.auth.signUp({email,password});
+ if(error) message(error.message);
+ else message("Account request submitted. Check your email if confirmation is required.");
+ await updateUser();
+}
+
+async function signIn(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error) message(error.message);
+ else message("Login successful.");
+ await updateUser();
+}
+
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error) message(error.message);
+ else message("Logged out.");
+ await updateUser();
+}
+
+document.getElementById("listingForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){message("Please login before posting.");return;}
+
+ const listing={
+  user_id:user.id,
+  listing_type:document.getElementById("listingType").value,
+  scrap_name:document.getElementById("itemName").value,
+  category:document.getElementById("category").value,
+  description:document.getElementById("description").value,
+  price:document.getElementById("price").value || null,
+  price_type:document.getElementById("priceType").value,
+  quantity:document.getElementById("quantity").value || null,
+  quantity_unit:document.getElementById("unit").value,
+  city:document.getElementById("city").value,
+  location_details:document.getElementById("location").value,
+  phone:document.getElementById("phone").value,
+  whatsapp:document.getElementById("whatsapp").value,
+  status:"pending"
+ };
+
+ const {error}=await db.from("scrap_listings").insert(listing);
+ if(error){message("Could not submit: "+error.message);return;}
+ message("Listing submitted! It will appear after admin approval.");
+ this.reset();
+ loadListings();
+});
+
+async function loadListings(){
+ const box=document.getElementById("listings");
+ const {data,error}=await db.from("scrap_listings")
+ .select("*").eq("status","approved")
+ .order("created_at",{ascending:false}).limit(30);
+
+ if(error){box.textContent="Could not load listings: "+error.message;return;}
+ if(!data.length){box.textContent="No approved listings yet. Check again later.";return;}
+
+ box.innerHTML="";
+ data.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="listing";
+  const title=document.createElement("h3");
+  title.textContent=item.scrap_name;
+  const details=document.createElement("p");
+  details.textContent=item.category+" • "+item.city;
+  const price=document.createElement("p");
+  price.textContent="Price: "+(item.price ? item.price+" SAR" : "Contact for price")+" • "+item.price_type;
+  const type=document.createElement("p");
+  type.textContent=item.listing_type==="sell"?"For Sale":"Wanted to Buy";
+  const desc=document.createElement("p");
+  desc.textContent=item.description||"";
+  div.append(title,details,price,type,desc);
+  if(item.phone){
+   const contact=document.createElement("p");
+   contact.textContent="Phone: "+item.phone;
+   div.append(contact);
+  }
+  box.append(div);
+ });
+}
+
+db.auth.onAuthStateChange(()=>updateUser());
+updateUser();
+loadListings();
+</script>
 </body>
   </html>
